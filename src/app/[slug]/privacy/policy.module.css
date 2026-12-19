@@ -1,0 +1,119 @@
+.page {
+  --accent: #255bfd;
+  --muted: #53606b;
+  --rule: #d9dcd9;
+  --ink: #141b21;
+  min-height: 100svh;
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+  background: #faf9f6;
+  color: var(--ink);
+  font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  letter-spacing: -.025em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.page a { text-decoration: none; }
+.page a:hover { color: var(--accent); }
+.page a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.page ::selection { background: #d7e3ff; color: var(--ink); }
+
+.bar, .footer, .back, .footer a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+}
+
+.bar {
+  max-width: 82.5rem;
+  margin-inline: auto;
+  padding-block: 1.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.logo {
+  display: block;
+  font: 900 2.65rem/1 Arial, sans-serif;
+  letter-spacing: -.085em;
+}
+
+.logo span { color: var(--accent); }
+.back, .footer a { min-height: 2.75rem; font-size: .9rem; font-weight: 650; color: var(--ink); }
+.article { max-width: 64rem; margin-inline: auto; }
+.heading { padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 4vw, 3.5rem); }
+.heading h1 { margin: 0; font-size: clamp(1.9rem, 5.1vw, 3.85rem); line-height: 1.25; letter-spacing: -.068em; font-weight: 800; }
+.heading h1 span { display: block; font-size: 1.05rem; color: var(--accent); font-weight: 700; letter-spacing: -.035em; margin-bottom: .85rem; }
+.heading ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.6rem;
+  list-style: none;
+  margin: 1.35rem 0 0;
+  padding: 0;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(13.5rem, 1fr) minmax(0, 43.5rem);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  border-top: 1px solid var(--ink);
+  padding-block: 2.8rem;
+}
+
+.index { position: sticky; top: 2rem; }
+.index a { display: flex; gap: .85rem; align-items: baseline; min-height: 2.8rem; padding-block: .55rem; font-weight: 600; font-size: .935rem; line-height: 1.6; }
+.index span, .copy h2 span { font: 600 .78rem/1.5 ui-monospace, monospace; color: var(--accent); letter-spacing: .02em; }
+
+.copy { font-size: 1.0375rem; line-height: 1.85; color: #37414b; }
+.copy strong { font-weight: 700; color: var(--ink); }
+.copy p { margin: .75rem 0 0; }
+.introduction strong { display: block; font-size: clamp(1.22rem, 2.3vw, 1.55rem); line-height: 1.55; letter-spacing: -.045em; text-wrap: balance; }
+.copy section { margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 2rem; scroll-margin-top: 1rem; }
+.copy h2 { display: flex; align-items: baseline; gap: .8rem; color: var(--ink); font-size: clamp(1.2rem, 2vw, 1.4rem); line-height: 1.45; letter-spacing: -.045em; margin: 0 0 1rem; }
+.copy ul { margin-block: .8rem; padding-left: 1.3em; list-style-type: disc; }
+.copy li + li { margin-top: .4rem; }
+.copy li::marker { color: var(--accent); }
+.copy .email { display: inline-flex; align-items: center; gap: .35rem; margin-top: .75rem; max-width: 100%; min-height: 2.75rem; color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.copy .email:hover { color: var(--ink); }
+.footer { margin-top: 1.8rem; border-top: 1px solid var(--rule); padding-block: 1rem 2.3rem; color: var(--muted); font-size: .85rem; }
+.footer a { flex-shrink: 0; }
+
+@media (max-width: 51rem) {
+  .bar { padding-block: .7rem; }
+  .logo { font-size: 2.25rem; }
+  .heading ul { gap: .28rem 1rem; font-size: .84rem; }
+  .layout { display: block; padding-block: 0 2.5rem; }
+  .index {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+    position: static;
+    padding-block: .7rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 2rem;
+  }
+  .index a { font-size: .86rem; gap: .55rem; }
+  .copy { font-size: 1rem; }
+  .copy section { margin-top: 2rem; padding-top: 1.75rem; }
+  .footer { margin-top: 0; }
+}
+
+@media (max-width: 32rem) {
+  .index { grid-template-columns: 1fr; }
+  .heading ul li:last-child { width: 100%; }
+  .footer { display: grid; }
+  .footer a { justify-content: flex-start; }
+}
+
+@media print {
+  .page { background: white; padding: 0; }
+  .layout { display: block; padding-block: 1rem; }
+  .bar, .index, .footer a { display: none; }
+  .heading { padding-block: 0 1rem; }
+  .copy h2 { break-after: avoid; }
+}

@@ -1,6 +1,6 @@
 # LUCE
 
-FATELL, BUCHU, HWA:RYEOK, SOROW를 소개하는 LUCE의 사업 포트폴리오입니다. 서비스별로 하나의 장면이 펼쳐지고 실제 화면 캡처가 스크롤에 맞춰 움직이는 구성입니다. 하단에는 공식 사업자 정보와 연락처를 표시합니다.
+[루체 홈페이지](https://www.lucelab.co.kr)는 Android 게임과 웹 서비스, 고객지원, 개인정보처리방침을 연결합니다. 홈의 게임 표지는 버튼, 좌우 방향키, 터치로 전환합니다. 앱 소개에서는 실제 플레이 화면을 확대할 수 있습니다.
 
 Next.js App Router, React, TypeScript, CSS로 제작했습니다. 페이지는 빌드 시 정적 파일로 생성되며 별도 서버, 데이터베이스, API 키, 환경 변수 없이 배포할 수 있습니다.
 
@@ -38,6 +38,18 @@ npm run build
 
 이 사이트는 실행 서버 없이 운영할 수 있도록 제작했지만, 무료 호스팅 자격은 서비스 정책에 따라 다릅니다. [Vercel Hobby 공식 안내](https://vercel.com/docs/plans/hobby)에 따르면 Hobby는 개인의 비상업적 용도로만 이용할 수 있습니다. 실제 사업과 브랜드를 홍보하는 LUCE 사이트는 상업적 이용에 해당할 수 있으므로 무료 Hobby 운영을 보장하지 않습니다. 사업용으로 공개하기 전 Vercel의 상업적 이용이 가능한 플랜과 약관을 확인하세요. 정책 확인일: 2026-10-23.
 
+## 게임 출시 및 업데이트
+
+1. `src/lib/apps.ts`의 `games`에 항목을 추가합니다. 배열 순서가 첫 화면과 게임 목록 순서입니다. 영문 소문자와 하이픈으로 고유한 `slug`를 정하고, 공개한 뒤에는 유지합니다.
+2. `public/apps/<slug>/`에 WebP 형식의 `icon`(정사각형), `feature`(1024×500), `hero`(가로 2.35:1), `mobile`(세로 9:16), `1.webp`부터 순서대로 실제 화면을 넣습니다. 표지 글자가 들어가는 가로 왼쪽과 세로 상단을 비워 둡니다. `screens`의 설명과 파일 순서를 맞추고 가로 게임은 `landscape: true`로 지정합니다.
+3. `src/lib/policies.ts`에 같은 `slug`로 앱 이름, 패키지, 버전, 시행일과 실제 처리 범위를 작성합니다. 삭제 안내의 `id`가 게임의 `deleteAnchor`와 일치하는지 확인합니다. 광고나 결제 도입 시 앱 내 방침도 함께 변경합니다. 기존 좀비랜덤디팬스는 고정 경로와 계정 삭제 앵커를 유지합니다.
+4. 빌드하면 `/apps/<slug>`, `/<slug>/privacy`, 홈, 지원 목록과 사이트맵에 반영됩니다. 공개 전에 모바일·PC에서 상세 화면, 방침, 삭제 링크와 문의처를 확인합니다. 심사 중에는 `store` 필드를 생략하고 Play에 공개한 뒤 실제 URL을 지정합니다.
+
+| 게임 | 소개 | 개인정보처리방침 |
+| --- | --- | --- |
+| 멍줍 | [/apps/mungjup](https://www.lucelab.co.kr/apps/mungjup) | [/mungjup/privacy](https://www.lucelab.co.kr/mungjup/privacy) |
+| 좀비랜덤디팬스 | [/apps/zombie-random-defense](https://www.lucelab.co.kr/apps/zombie-random-defense) | [/zombie-random-defense/privacy](https://www.lucelab.co.kr/zombie-random-defense/privacy) |
+
 ## 콘텐츠 수정
 
 | 수정할 내용                       | 위치                                 |
@@ -45,7 +57,7 @@ npm run build
 | 브랜드 이름, 설명, 사이트 링크    | `src/lib/brands.ts`                  |
 | 각 사이트의 실제 캡처 이미지     | `public/sites/`                     |
 | 첫 화면, 사업 소개, 섹션 구성     | `src/components/company-landing.tsx` |
-| 스크롤에 따른 화면 움직임         | `src/components/scroll-experience.tsx` |
+| 게임 전환, 확대 보기, 웹 서비스 | `src/components/spotlight.tsx`, `gallery.tsx`, `scroll-experience.tsx` |
 | 사업자 정보와 공식 연락처         | `src/lib/business.ts`                |
 | 사업자 정보 푸터                  | `src/components/business-footer.tsx` |
 | 색상, 글꼴, 반응형 레이아웃, 모션 | `src/app/globals.css`                |
@@ -53,9 +65,7 @@ npm run build
 | 브라우저 탭 아이콘                | `public/favicon.svg`                 |
 | 정적 내보내기 설정                | `next.config.ts`                     |
 
-운영 도메인이 정해지면 `src/app/layout.tsx`의 메타데이터에 해당 도메인 기준의 canonical URL 및 공유 이미지를 추가할 수 있습니다. 현재는 임의의 LUCE 도메인을 지정하지 않았습니다.
-
-스크롤 연출은 별도 애니메이션 라이브러리 없이 CSS sticky와 브라우저의 requestAnimationFrame을 사용합니다. 모바일과 낮은 높이의 화면에서는 자연스러운 세로 배치로 전환하며, 기기의 동작 줄이기 설정을 존중합니다. JavaScript 없이도 소개와 링크, 사업자 정보를 볼 수 있습니다.
+한글 서체는 Pretendard Variable 1.3.9를 자체 호스팅합니다. 배포 파일에는 SIL OFL 1.1 사용 조건(`public/fonts/LICENSE.txt`)을 함께 포함합니다. 동작 줄이기 설정이 켜지면 장면 전환 효과와 꽃잎을 끕니다.
 
 사업자 정보는 2026-11-15 FATELL 공식 푸터 및 제공된 사업자등록증과 대조했습니다. 사업자등록증 이미지나 생년월일은 웹사이트에 포함하지 않습니다.
 

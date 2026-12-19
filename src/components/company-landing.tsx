@@ -1,97 +1,55 @@
-import Image from "next/image";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { brands } from "@/lib/brands";
-import { business } from "@/lib/business";
+import { ArrowUpRight, ArrowRight, ChevronDown, Mail } from "lucide-react";
 import { BusinessFooter } from "@/components/business-footer";
-import { ScrollExperience } from "@/components/scroll-experience";
+import { Navigation } from "@/components/navigation";
+import { Services } from "@/components/scroll-experience";
+import { Spotlight } from "@/components/spotlight";
+import { art, details, games, privacy, support } from "@/lib/apps";
 
 export function CompanyLanding() {
   return (
-    <ScrollExperience>
-      <a className="skip-link" href="#main">본문으로 건너뛰기</a>
-      <header className="site-header">
-        <div className="site-container header-inner">
-          <a className="wordmark" href="#top" aria-label="LUCE 홈">luce.</a>
-          <nav className="chapter-nav" aria-label="서비스 바로가기">
-            {brands.map((brand, index) => (
-              <a href={`#${brand.id}`} data-chapter-link={brand.id} key={brand.id} aria-label={`${brand.korean} 소개로 이동`}>
-                <span className="nav-number">0{index + 1}</span><span>{brand.name}</span>
-              </a>
-            ))}
-          </nav>
-          <a className="contact-link" href={`mailto:${business.email}`}>문의하기 <ArrowUpRight size={15} aria-hidden="true" /></a>
-        </div>
-        <div className="reading-progress" aria-hidden="true" />
-      </header>
-
+    <div id="top">
+      <Navigation />
       <main id="main" tabIndex={-1}>
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="site-container hero-inner">
-            <div className="hero-copy">
-              <p className="eyebrow"><span className="status-dot" /> A LITTLE MORE POSSIBILITY</p>
-              <h1 id="hero-title">일상을 넓히는<br /><span>네 가지 가능성.</span></h1>
-              <p className="hero-description">나를 알아가고, 새로운 일을 만나고,<br />취향을 발견하고, 마음을 나누는 곳.<br /><strong>LUCE가 만드는 일상입니다.</strong></p>
-              <a className="explore-link" href="#fatell">우리의 서비스 만나보기 <span><ArrowDown size={18} aria-hidden="true" /></span></a>
-            </div>
-            <div className="hero-art" aria-hidden="true">
-              <div className="hero-orbit" />
-              <div className="hero-art-word">luce.</div>
-              <div className="hero-screens">
-                {brands.map((brand, index) => (
-                  <div className={`hero-screen hero-screen-${index + 1}`} key={brand.id}>
-                    <Image src={brand.image} alt="" width={1280} height={800} unoptimized loading="eager" />
-                    <span>{brand.name}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="hero-bottom">
-              <span>서로 다른 서비스, 하나의 루체</span>
-              <span>SCROLL TO EXPLORE <ArrowDown size={13} aria-hidden="true" /></span>
-            </div>
+        <Spotlight />
+        <section className="wrap block" id="games" aria-labelledby="games-title">
+          <h2 id="games-title">루체 게임<sup>{String(games.length).padStart(2,"0")}</sup></h2>
+          <div className="catalog">
+            {games.map(game=>
+              <a className="product" key={game.slug} href={details(game)}>
+                <div className="banner"><img src={art(game,"feature")} width="1024" height="500" alt="" loading="lazy"/></div>
+                <div className="product-line">
+                  <img width="58" height="58" src={art(game,"icon")} alt="" loading="lazy"/>
+                  <div><h3>{game.name}</h3><span>{game.genre}　·　{game.store?"Google Play":"출시 준비 중"}</span></div>
+                  <ArrowRight size={25} aria-hidden />
+                </div>
+              </a>)}
           </div>
         </section>
-
-        <div className="chapters">
-          {brands.map((brand, index) => (
-            <section className={`brand-chapter theme-${brand.id}`} id={brand.id} key={brand.id} data-chapter aria-labelledby={`${brand.id}-title`}>
-              <div className="chapter-stage">
-                <div className="chapter-watermark" aria-hidden="true">{brand.name}</div>
-                <div className="site-container chapter-inner">
-                  <div className="chapter-topline"><span>0{index + 1} <i>/</i> 04</span><span>{brand.category}</span></div>
-                  <div className="chapter-content">
-                    <div className="chapter-copy">
-                      <p className="chapter-brand">{brand.name}<span>{brand.korean}</span></p>
-                      <h2 id={`${brand.id}-title`}>{brand.headline.map((line) => <span key={line}>{line}</span>)}</h2>
-                      <p className="chapter-description">{brand.description}</p>
-                      <ul className="chapter-features" aria-label={`${brand.korean} 주요 서비스`}>
-                        {brand.features.map((feature) => <li key={feature}>{feature}</li>)}
-                      </ul>
-                      <a className="visit-link" href={brand.url} target="_blank" rel="noopener noreferrer">
-                        <span>{brand.korean} 둘러보기</span><ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (새 탭에서 열림)</span>
-                      </a>
-                    </div>
-                    <div className="chapter-visual">
-                      <div className="visual-orbit orbit-one" aria-hidden="true" /><div className="visual-orbit orbit-two" aria-hidden="true" />
-                      <a className="browser-frame" href={brand.url} target="_blank" rel="noopener noreferrer" aria-label={`${brand.korean} 사이트 방문 (새 탭)`}>
-                        <div className="browser-bar" aria-hidden="true"><span className="browser-dots"><i /><i /><i /></span><span>{brand.domain}</span><ArrowUpRight size={12} /></div>
-                        <div className="browser-screen"><Image src={brand.image} alt={brand.imageAlt} width={1280} height={800} loading={index === 0 ? "eager" : "lazy"} unoptimized /></div>
-                      </a>
-                    </div>
-                  </div>
-                  <div className="chapter-bottom">
-                    <span>LUCE SERVICE <b>0{index + 1}</b></span>
-                    <a href={index < brands.length - 1 ? `#${brands[index + 1].id}` : "#contact"}>
-                      {index < brands.length - 1 ? `다음 이야기 · ${brands[index + 1].korean}` : "루체와 연결하기"}<ArrowDown size={14} aria-hidden="true" />
-                    </a>
-                  </div>
+        <section className="web-band" id="services" aria-labelledby="service-title">
+          <div className="wrap block">
+            <h2 id="service-title">웹 서비스</h2>
+            <Services/>
+          </div>
+        </section>
+        <section className="wrap block support" id="support" aria-labelledby="support-title">
+          <div>
+            <h2 id="support-title">고객지원</h2>
+            <a className="mail" href="mailto:developer@lucelab.co.kr"><Mail size={18}/>developer@lucelab.co.kr</a>
+          </div>
+          <div className="support-list">
+            {games.map(game=>
+              <details key={game.slug}>
+                <summary><img src={art(game,"icon")} alt="" width="40" height="40" loading="lazy"/>{game.name}<ChevronDown size={20}/></summary>
+                <div>
+                  <a href={privacy(game)}>개인정보처리방침 <ArrowUpRight/></a>
+                  <a href={privacy(game)+"#"+game.deleteAnchor}>{game.deleteAnchor==="delete-data"?"기기 기록 삭제":"계정 및 데이터 삭제"} <ArrowUpRight/></a>
+                  <a href={support(game)}>게임 문의 <Mail/></a>
                 </div>
-              </div>
-            </section>
-          ))}
-        </div>
+              </details>)}
+          </div>
+        </section>
       </main>
-      <BusinessFooter />
-    </ScrollExperience>
+      <BusinessFooter/>
+    </div>
   );
 }
