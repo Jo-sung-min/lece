@@ -69,6 +69,13 @@
 .login .feedback { padding: 6px 0; font-size: 14px }
 .reason { font-size: 14px; color: #a1312f; background: #fff1ee; padding: 12px; border-radius: 8px; margin-bottom: 18px }
 .google:not([hidden]) { display: flex; justify-content: center; width: 100% }
+.accountHint { margin-top: 18px; font-size: 14px }
+.accountHint summary { color: var(--blue); cursor: pointer; font-weight: 620 }
+.accountHint dl { text-align: left; padding: 14px; margin-top: 12px; background: #f5f7fb; border-radius: 8px }
+.accountHint dt { font-size: 12px; color: var(--muted) }
+.accountHint dd { font-weight: 600; overflow-wrap: anywhere; user-select: all }
+.accountHint dd + dt { margin-top: 10px }
+.accountHint p { margin: 10px 0 0; font-size: 13px }
 
 .context { padding-top: 32px; gap: 12px }
 .picker {

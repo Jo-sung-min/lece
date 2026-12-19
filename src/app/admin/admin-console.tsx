@@ -14,7 +14,7 @@ type GoogleIdentity = {
     ux_mode: "popup";
     callback: (result: { credential: string }) => void;
   }) => void;
-  renderButton: (element: HTMLElement, options: Record<string, string | number>) => void;
+  renderButton: (element: HTMLElement, options: Record<string, string | number | (() => void)>) => void;
   disableAutoSelect: () => void;
 };
 
@@ -47,7 +47,11 @@ function Header({ email, logout }: { email?: string; logout?: () => void }) {
   );
 }
 
-function SignIn({ clientId, onLogin }: { clientId: string; onLogin: (token: string) => void }) {
+function SignIn({ clientId, onLogin, onRetry }: {
+  clientId: string;
+  onLogin: (token: string) => void;
+  onRetry: () => void;
+}) {
   const element = useRef<HTMLDivElement>(null);
   const rendered = useRef(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -77,6 +81,7 @@ function SignIn({ clientId, onLogin }: { clientId: string; onLogin: (token: stri
       gis.renderButton(container, {
         theme: "outline", size: "large", shape: "rectangular", locale: "ko",
         text: "signin_with", width: Math.min(320, container.clientWidth),
+        click_listener: onRetry,
       });
       setStatus("ready");
     } catch {
@@ -155,36 +160,50 @@ function Dashboard({ token, end }: SessionProps) {
   );
 }
 
-// Expiry here only clears the display. Authorization is checked by the API on every request.
-function displayLifetime(token: string) {
+// Display only. The API verifies the credential and authorizes each request.
+function displayClaims(token: string): { exp?: number; email?: string; sub?: string } | null {
   try {
     const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const { exp } = JSON.parse(atob(payload));
-    if (Number.isFinite(exp)) return Math.max(0, Math.min(3_600_000, exp * 1000 - Date.now()));
-  } catch { /* The server rejects invalid credentials. */ }
-  return 3_600_000;
+    const bytes = Uint8Array.from(atob(payload), char => char.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
+function displayLifetime(token: string) {
+  const exp = displayClaims(token)?.exp;
+  if (typeof exp !== "number" || !Number.isFinite(exp)) return 3_600_000;
+  return Math.max(0, Math.min(3_600_000, exp * 1000 - Date.now()));
+}
+
+function accountHint(token: string) {
+  const { email, sub } = displayClaims(token) ?? {};
+  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+$/.test(email)) return null;
+  if (typeof sub !== "string" || !/^\d{1,255}$/.test(sub)) return null;
+  return { email, sub };
 }
 
 export default function AdminConsole() {
   const { result, reload } = useAdminData<{ googleClientId: string | null }>("/config");
   const [token, setToken] = useState("");
-  const [reason, setReason] = useState<number>();
+  const [reason, setReason] = useState<{ status: number; account: ReturnType<typeof accountHint> }>();
   const end = useCallback((status?: number) => {
+    setReason(status ? { status, account: status === 403 && token ? accountHint(token) : null } : undefined);
     setToken("");
-    setReason(status);
     identity()?.disableAutoSelect();
-  }, []);
+  }, [token]);
 
   useEffect(() => {
-    if (!token) return;
-    const expiry = window.setTimeout(() => end(401), displayLifetime(token));
+    if (!token && !reason) return;
+    const expiry = token ? window.setTimeout(() => end(401), displayLifetime(token)) : undefined;
     const leave = () => end();
     window.addEventListener("pagehide", leave);
     return () => {
       window.clearTimeout(expiry);
       window.removeEventListener("pagehide", leave);
     };
-  }, [token, end]);
+  }, [token, reason, end]);
 
   return (
     <div className={s.shell}>
@@ -196,13 +215,29 @@ export default function AdminConsole() {
               <span className={s.lock}><ShieldCheck size={30} strokeWidth={1.8} aria-hidden /></span>
               <h1>관리자 로그인</h1>
               <p>루체 앱 관리 권한이 있는<br />Google 계정으로 로그인해 주세요.</p>
-              {reason && <div className={s.reason} role="alert">{reason === 403
+              {reason && <div className={s.reason} role="alert">{reason.status === 403
                 ? "이 계정에는 관리 권한이 없습니다. 다른 계정을 선택해 주세요."
                 : "인증이 만료됐습니다. 다시 로그인해 주세요."}</div>}
               {result.state === "loading" ? <Feedback message="로그인 설정 확인 중" /> :
                 result.state === "error" ? <Feedback message={result.message} retry={reload} /> :
                 !result.data.googleClientId ? <Feedback message="관리자 로그인이 아직 설정되지 않았습니다." retry={reload} /> :
-                <SignIn clientId={result.data.googleClientId} onLogin={setToken} />}
+                <SignIn clientId={result.data.googleClientId}
+                  onRetry={() => setReason(undefined)}
+                  onLogin={credential => {
+                    setReason(undefined);
+                    setToken(credential);
+                  }} />}
+              {reason?.account &&
+                <details className={s.accountHint}>
+                  <summary>로그인한 Google 계정 확인</summary>
+                  <dl>
+                    <dt>이메일</dt>
+                    <dd>{reason.account.email}</dd>
+                    <dt>Google 계정 고유 번호</dt>
+                    <dd>{reason.account.sub}</dd>
+                  </dl>
+                  <p>접근 권한을 신청할 때는 이 두 항목만 담당 관리자에게 알려 주세요.</p>
+                </details>}
             </div>
           </main>
       </div>
