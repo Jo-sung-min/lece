@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export type App = { id: string; title: string; enabled: boolean };
-export type Access = { email: string; apps: App[] };
+export type Access = { email: string; apps: App[]; refundApps?: string[] };
 export type PurchaseState = "active" | "pending_ack" | "revoked";
 export type Overview = {
   app: App;
@@ -41,6 +41,47 @@ function apiBase() {
     }
   }
   return liveApi;
+}
+
+export class PurchaseError extends Error {
+  code?: string;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+// Keep order numbers, game IDs and the approval in the request body, out of URLs.
+// Each call is a single attempt. A lost refund response needs a status check.
+export async function purchaseRequest<T>(
+  appId: string, token: string, action: "search" | "preview" | "refund",
+  body: object, onDenied: (status: number) => void, signal?: AbortSignal,
+): Promise<T> {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timeout = window.setTimeout(abort, action === "refund" ? 45_000 : 25_000);
+  signal?.addEventListener("abort", abort, { once: true });
+  try {
+    const response = await fetch(apiBase() + "/apps/" + encodeURIComponent(appId) + "/purchases/" + action, {
+      method: "POST", credentials: "omit", redirect: "error", cache: "no-store",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      if (!signal?.aborted && (response.status === 401 || (response.status === 403 && data?.code === "admin_forbidden"))) {
+        onDenied(response.status);
+      }
+      if (data?.code && typeof data.message === "string") throw new PurchaseError(data.message, data.code);
+      throw new Error("Purchase request failed");
+    }
+    if (!data || typeof data !== "object") throw new Error("Invalid purchase response");
+    return data;
+  } finally {
+    window.clearTimeout(timeout);
+    signal?.removeEventListener("abort", abort);
+  }
 }
 
 type Result<T> =
@@ -103,10 +144,14 @@ export function useAdminData<T>(path: string, token?: string, onDenied?: (status
     };
   }, [path, token, onDenied, attempt]);
 
-  function reload() {
-    setResult({ state: "loading" });
+  function refresh() {
     setAttempt((n) => n + 1);
   }
 
-  return { result, reload };
+  function reload() {
+    setResult({ state: "loading" });
+    refresh();
+  }
+
+  return { result, reload, refresh };
 }

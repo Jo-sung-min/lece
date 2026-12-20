@@ -7,6 +7,8 @@ import { Brand } from "@/components/navigation";
 import { appName, useAdminData, type Access, type App, type Overview } from "./admin-api";
 import { AdminContext, AdminNavigation } from "./admin-context";
 import Reports, { timestamp } from "./reports";
+import { canManageOrders } from "./refund-policy";
+import RefundPanel from "./refund-panel";
 import s from "./admin.module.css";
 
 type GoogleIdentity = {
@@ -102,9 +104,9 @@ function SignIn({ clientId, onLogin, onRetry }: {
 
 type SessionProps = { token: string; end: (status?: number) => void };
 
-function AppReport({ app, token, end }: SessionProps & { app: App }) {
+function AppReport({ app, token, end, refundApps }: SessionProps & { app: App; refundApps?: string[] }) {
   const path = "/apps/" + encodeURIComponent(app.id) + "/overview";
-  const { result, reload } = useAdminData<Overview>(path, token, end);
+  const { result, reload, refresh } = useAdminData<Overview>(path, token, end);
   const data = result.state === "ready" && result.data.app?.id === app.id ? result.data : null;
 
   return (
@@ -119,7 +121,10 @@ function AppReport({ app, token, end }: SessionProps & { app: App }) {
         </div>
       </div>
       {result.state === "loading" ? <Feedback message="운영 현황을 불러오는 중" /> :
-        data ? <Reports data={data} /> :
+        data ? <Reports data={data}>
+          {canManageOrders(app.id, refundApps) &&
+            <RefundPanel app={app} token={token} end={end} onRefund={refresh} />}
+        </Reports> :
         <Feedback message={result.state === "error" ? result.message : "선택한 앱의 데이터를 확인할 수 없습니다."} retry={reload} />}
     </>
   );
@@ -155,7 +160,8 @@ function Dashboard({ token, end, children }: SessionProps & { children: React.Re
               </span>
               <AdminNavigation />
             </div>
-            <AdminContext.Provider value={{ app, report: <AppReport key={app.id} app={app} token={token} end={end} /> }}>
+            <AdminContext.Provider value={{ app, report: <AppReport key={app.id} app={app} token={token} end={end}
+              refundApps={result.data.refundApps} /> }}>
               {children}
             </AdminContext.Provider>
           </>}

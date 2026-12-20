@@ -91,13 +91,11 @@ function Leaderboard({ board }: { board: NonNullable<Overview["leaderboard"]> })
 }
 
 const statusLabels = { active: "활성", pending_ack: "승인 대기", revoked: "회수" };
+const states = Object.keys(statusLabels) as PurchaseState[];
+type Orders = NonNullable<Overview["purchases"]>;
 
-function Purchases({ orders }: { orders: NonNullable<Overview["purchases"]> }) {
-  const [filter, setFilter] = useState<PurchaseState | "all">("all");
+function Purchases({ orders, summaryOnly }: { orders: Orders; summaryOnly: boolean }) {
   const counts = { active: orders.active, pending_ack: orders.pending, revoked: orders.revoked };
-  const states = Object.keys(statusLabels) as PurchaseState[];
-  const recent = orders.recent.slice(0, 50);
-  const rows = recent.filter(item => filter === "all" || item.state === filter);
 
   return (
     <section className={s.panel}>
@@ -111,6 +109,18 @@ function Purchases({ orders }: { orders: NonNullable<Overview["purchases"]> }) {
           <dd>{formatNumber(counts[state])}건</dd>
         </div>)}
       </dl>
+      {!summaryOnly && <RecentPurchases orders={orders} />}
+    </section>
+  );
+}
+
+function RecentPurchases({ orders }: { orders: Orders }) {
+  const [filter, setFilter] = useState<PurchaseState | "all">("all");
+  const recent = orders.recent.slice(0, 50);
+  const rows = recent.filter(item => filter === "all" || item.state === filter);
+
+  return (
+    <>
       <div className={s.filter}>
         <h3>최근 확인 내역 <span className={s.recentCount}>{recent.length}건</span></h3>
         <select aria-label="최근 구매 상태 필터" value={filter}
@@ -136,18 +146,19 @@ function Purchases({ orders }: { orders: NonNullable<Overview["purchases"]> }) {
           </table>
         </div>}
       <p className={s.hint}>회수는 광고 제거 혜택이 해제된 상태입니다. 환불 여부는 Google Play에서 확인해 주세요.</p>
-    </section>
+    </>
   );
 }
 
-export default function Reports({ data }: { data: Overview }) {
+export default function Reports({ data, children }: { data: Overview; children?: React.ReactNode }) {
   return (
     <>
       <Accounts accounts={data.accounts} />
       <div className={s.columns}>
+        {children}
         {data.leaderboard && <Leaderboard board={data.leaderboard} />}
-        {data.purchases && <Purchases orders={data.purchases} />}
-        {!data.leaderboard && !data.purchases &&
+        {data.purchases && <Purchases orders={data.purchases} summaryOnly={!!children} />}
+        {!data.leaderboard && !data.purchases && !children &&
           <p className={s.empty}>이 앱은 계정 통계만 제공합니다.</p>}
       </div>
     </>

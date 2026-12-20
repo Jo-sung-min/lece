@@ -1,0 +1,131 @@
+.panel { grid-column: 1 / -1 }
+.panel a { color: var(--blue); font-weight: 650; text-decoration: underline; text-underline-offset: 3px }
+.panel :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  min-height: 42px;
+  border: 1px solid #d5ddeb;
+  border-radius: 9px;
+  background: white;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 470;
+  color: #151f33;
+}
+.panel input::placeholder { color: #69768c }
+.panel .dialog button, .primary, .check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 9px;
+  min-height: 42px;
+  height: auto;
+  width: auto;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 660;
+  white-space: nowrap;
+  backdrop-filter: none;
+}
+.panel .dialog button:disabled, .panel button:disabled { cursor: not-allowed; opacity: .5 }
+.panel .primary, .panel .dialog .primary { color: white; background: var(--blue) }
+.panel .primary:hover:not(:disabled) { background: #1847cc }
+.panel .check { min-height: 36px; color: #164fc6; background: #ecf2ff; font-size: 13px; padding: 7px 12px }
+.panel .check:hover { background: #dbe8ff }
+.search, .pages { display: flex; align-items: center; gap: 9px; margin-top: 18px }
+.search button { min-height: 42px; flex: none }
+.search, .scope { margin-bottom: 16px }
+.panel .scope { margin-bottom: 12px; font-weight: 620; font-size: 14px; overflow-wrap: anywhere }
+.pages { justify-content: center; color: var(--muted); font-size: 13px; gap: 16px }
+.list { max-height: 536px; overflow: auto; overscroll-behavior: contain }
+.list table { table-layout: fixed }
+.list table :is(th, td) { text-align: left; font-size: 13px; padding: 13px 10px }
+.list th { position: sticky; top: 0 }
+.list :is(th, td):first-child { width: 30% }
+.list :is(th, td):nth-child(2) { width: 26% }
+.list :is(th, td):nth-child(3) { width: 13% }
+.list table :is(th, td):last-child { width: 120px; text-align: right }
+.list bdi { user-select: all; overflow-wrap: anywhere; font-weight: 570; word-break: normal }
+.list small, .details small { display: block; font-size: 12px; font-weight: 460; margin-top: 3px; color: var(--muted) }
+.list td:is([data-refund="unknown"], [data-refund="rejected"]) { color: #a1312f; font-weight: 650 }
+.list td[data-refund="refunded"] { color: #067450; font-weight: 650 }
+
+.dialog {
+  color: inherit;
+  margin: auto;
+  width: min(486px, 94vw);
+  max-height: 94dvh;
+  padding: 22px 26px 20px;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 30px 90px #10213f2e;
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+.dialog::backdrop { background: #101f3790 }
+.panel .dialog .close { width: 36px; min-height: 36px; padding: 6px; color: var(--muted); background: transparent }
+.panel .dialog .cancel { margin-top: 8px; background: transparent; color: var(--muted); width: 100% }
+.panel .dialog :is(.close, .cancel):hover { background: #f2f5fa }
+.dialog .details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px 18px;
+  background: #f5f7fb;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0 20px;
+}
+.details dt { color: var(--muted); font-size: 13px }
+.details dd { font-weight: 600; text-align: right; overflow-wrap: anywhere }
+.details .amount { font-size: 20px; font-weight: 740; color: var(--blue) }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.fields label, .manual label { display: grid; gap: 7px; font-weight: 640 }
+.dialog .warning, .dialog .notice, .panel .error {
+  margin: 14px 0;
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: #fff1ee;
+  color: #a1312f;
+  line-height: 1.6;
+  font-size: 13px;
+}
+.dialog .warning { display: flex; align-items: flex-start; gap: 9px; font-weight: 580; cursor: pointer }
+.warning input { width: 16px; height: 16px; margin: 2px 0 0; flex: none; accent-color: #bd312c }
+.dialog .notice { background: #edf3ff; color: #2a466e }
+.dialog .notice strong { font-size: 15px }
+.notice p, .notice a { margin-top: 6px }
+.notice a { display: block }
+.manual p { color: var(--muted); font-size: 13px; margin-block: 8px 14px }
+.panel .dialog .refund, .panel .dialog .primary { width: 100%; min-height: 46px; white-space: normal }
+.panel .dialog .refund { background: #b82f2d; color: white }
+.panel .dialog .refund:hover:not(:disabled) { background: #9b2321 }
+
+@media (max-width: 920px) {
+  .list { max-height: 62dvh }
+  .list table, .list tbody { display: block }
+  .list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .list tr { display: grid; gap: 9px; padding: 14px 4px }
+  .list table tbody tr td:nth-child(n) {
+    width: 100%; padding: 0; text-align: right; font-size: 13px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: end; column-gap: 8px;
+  }
+  .list td::before { content: attr(data-label); color: var(--muted); font-weight: 500 }
+  .list td small { grid-column: 2 }
+  .panel .check { width: 100% }
+}
+@media (max-width: 680px) {
+  .panel :is(input:not([type="checkbox"]), select) { font-size: 16px }
+  .search { flex-wrap: wrap; gap: 7px }
+  .search input { flex: 1; min-width: 150px }
+  .search input::placeholder { font-size: 13px }
+  .search .primary { padding-inline: 12px }
+  .search button[type="button"] { width: 100%; justify-content: center; min-height: 34px }
+  .dialog { padding: 14px 16px 12px; font-size: 13px }
+  .dialog .details { margin-block: 10px 14px; padding: 12px; gap: 9px }
+  .fields { gap: 8px }
+  .manual input::placeholder { font-size: 13px }
+}
