@@ -45,6 +45,21 @@ export const games: Product[] = [
     store: "https://play.google.com/store/apps/details?id=kr.deadair.luckdefense&hl=ko&gl=KR",
     deleteAnchor: "delete-account",
   },
+  {
+    slug: "dalpong",
+    name: "물떡만들기 : 달토끼",
+    title: "물떡만들기 : 달토끼",
+    genre: "물리 퍼즐",
+    teaser: ["떡메에 맞은 물떡이 달 밖으로 퐁!", "달토끼 퐁이와 더 큰 물떡을 빚어 보세요."],
+    intro: "떡메에 맞아 달 밖으로 날아간 물떡. 퐁이의 손에 남은 한 방울로 다시 시작해요. 같은 숫자끼리 만나면 물떡이 두 배로 자랍니다.",
+    highlights: [
+      ["당긴 쪽으로 톡!", "물떡을 꾹 누르고 당겼다 놓아 보세요. 길게 당길수록 세게 날아가요. 큰 물떡은 작은 물떡 틈으로 파고들고, 같은 숫자끼리 닿으면 한 덩어리로 합쳐져요."],
+      ["막힐 땐 달물결", "다섯 번 합치면 초승달이 차올라요. 초승달을 눌러 그릇을 흔들어 보세요. 멀리 떨어져 있던 물떡이 만나 연달아 합쳐질 수도 있어요."],
+      ["달토끼들의 물떡 대회", "그릇 속 숫자를 모두 더한 값이 점수예요. 한 판에서 가장 높은 점수로 전체 랭킹에 도전하세요. 직접 빚은 물떡은 도감에 남고, 최고점에 따라 칭호가 열려요."],
+    ],
+    screens: ["물떡으로 채운 그릇", "떡메를 든 달토끼 퐁이", "손가락을 따라 늘어나는 물떡", "초승달로 일으킨 달물결", "물떡 도감", "이 기기의 물떡 대회 순위"],
+    deleteAnchor: "delete-account",
+  },
 ];
 
 export const art = (game: Product, file: string | number) => `/apps/${game.slug}/${file}.webp`;

@@ -49,6 +49,7 @@ npm run build
 | --- | --- | --- |
 | 멍줍 | [/apps/mungjup](https://www.lucelab.co.kr/apps/mungjup) | [/mungjup/privacy](https://www.lucelab.co.kr/mungjup/privacy) |
 | 좀비랜덤디팬스 | [/apps/zombie-random-defense](https://www.lucelab.co.kr/apps/zombie-random-defense) | [/zombie-random-defense/privacy](https://www.lucelab.co.kr/zombie-random-defense/privacy) |
+| 물떡만들기 : 달토끼 | [/apps/dalpong](https://www.lucelab.co.kr/apps/dalpong) | [/dalpong/privacy](https://www.lucelab.co.kr/dalpong/privacy) · [계정 삭제](https://www.lucelab.co.kr/dalpong/privacy#delete-account) |
 
 ## 콘텐츠 수정
 

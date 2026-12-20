@@ -85,9 +85,19 @@ export default async function PrivacyPage({ params }: Props) {
                   if ("items" in block) {
                     return <ul key={i}>{block.items.map((text) => <li key={text}>{text}</li>)}</ul>;
                   }
-                  if ("email" in block) {
+                  if ("resources" in block) {
                     return (
-                      <a key={i} href={`mailto:${block.email}`} className={styles.email}>
+                      <ul key={i}>
+                        {block.resources.map(({ label, href }) => (
+                          <li key={href}><a className={styles.email} href={href}>{label}<ArrowUpRight size={18} aria-hidden /></a></li>
+                        ))}
+                      </ul>
+                    );
+                  }
+                  if ("email" in block) {
+                    const query = block.subject ? `?subject=${encodeURIComponent(block.subject)}` : "";
+                    return (
+                      <a key={i} href={`mailto:${block.email}${query}`} className={styles.email}>
                         {block.email}<ArrowUpRight size={18} aria-hidden />
                       </a>
                     );

@@ -36,6 +36,8 @@ svg, img { display: block; flex: none }
 /* Full-bleed game covers, with an independent portrait illustration. */
 .spotlight { position: relative; isolation: isolate; color: white; overflow: clip; background: #0a65d3; touch-action: pan-y pinch-zoom; --wash: #003e9d99 }
 .spotlight[data-game="zombie-random-defense"] { background: #270921; --wash: #16061988 }
+.spotlight[data-game="dalpong"] { background: #10171e; --wash: #10131cb0 }
+[data-game="dalpong"] .petals i { width: 5px; height: 5px; border-radius: 50%; background: #ffe0a3; box-shadow: 0 0 10px #ffad4c; animation-direction: reverse }
 .spotlight :focus-visible { outline-color: #fff }
 .artwork, .art, .art img, .artwork:after, .petals { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none }
 .artwork { z-index: -1; animation: dissolve .52s ease-out }
@@ -266,6 +268,14 @@ body:has(dialog[open]) { overflow: hidden }
   .detail .feature-copy p, .feature-copy p { font-size: 14px }
   .detail .feature-copy h1 { font-size: 31px }
   .cta { margin-top: 16px; min-height: 44px }
+}
+@media (min-width: 681px) and (max-width: 1050px) {
+  .spotlight[data-game="dalpong"] .feature-copy h1 { font-size: 4.6vw }
+}
+@media (max-width: 680px) {
+  .spotlight[data-game="dalpong"] .artwork:after { background: linear-gradient(180deg,#0e0d10f0 0%,#0e0d10e6 25%,#0e0d1000 57%,#0e0d1088 100%) }
+  .spotlight[data-game="dalpong"] .art img { object-position: 50% 45% }
+  .spotlight[data-game="dalpong"] .feature-copy h1 { font-size: clamp(27px,8.6vw,49px) }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
