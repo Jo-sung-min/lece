@@ -1,0 +1,120 @@
+.studio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  font-size: 14px;
+}
+.editor, .preview {
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 26px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.studio h2, .actions, .actions button, .shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio h2 { padding-bottom: 20px }
+.studio h2 svg { color: var(--blue) }
+.fields {
+  display: grid;
+  gap: 16px 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.full { grid-column: 1 / -1 }
+.fields label { display: block; min-width: 0; font-size: 13px; font-weight: 650 }
+.fields small { color: var(--muted); font-weight: 480; font-size: 12px }
+.fields :is(input, select, textarea), .preview textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #d9dfeb;
+  border-radius: 9px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  font-size: 14px;
+  font-weight: 480;
+  background-color: white;
+  padding: 9px 11px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.fields :is(input, select, textarea) { min-height: 42px; margin-top: 6px }
+.fields select:disabled { color: var(--muted); background: #f4f6fa; cursor: default }
+.studio ::placeholder { color: #748097; opacity: 1 }
+.studio :is(input, select, textarea):focus-visible {
+  outline: 3px solid #d8e4ff;
+  outline-offset: 0;
+  border-color: var(--blue);
+}
+.shortcuts { flex-wrap: wrap; gap: 6px }
+.fields label + .shortcuts { margin-top: 8px }
+.shortcuts button {
+  background: #f5f7fb;
+  color: #485772;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+.shortcuts button[aria-pressed="true"], .shortcuts button:hover { color: #1847cb; background: #eaf0ff }
+.preview { display: flex; flex-direction: column }
+.preview textarea {
+  flex: 1 1 auto;
+  padding: 15px 17px;
+  font-size: 14px;
+  line-height: 1.7;
+  background: #f7f9fd;
+  border-color: var(--border);
+  overflow-wrap: anywhere;
+  color: #263653;
+}
+.hint, .status { color: var(--muted); font-size: 13px; line-height: 1.6 }
+.hint { padding-top: 12px }
+.status { text-align: right }
+.status:not(:empty) { padding-top: 8px }
+.actions { justify-content: flex-end; margin-top: 18px; flex-wrap: wrap }
+.actions button {
+  justify-content: center;
+  font-weight: 650;
+  border: 1px solid #d9dfeb;
+  border-radius: 9px;
+  padding: 10px 14px;
+  min-height: 42px;
+}
+.actions button:hover { border-color: #afc1eb; color: var(--blue) }
+.actions .primary { border-color: transparent; color: white; background: var(--blue) }
+.actions .primary:not(:disabled):hover { color: white; background: #1947cb }
+.studio .actions .primary:disabled { cursor: not-allowed; opacity: .5; color: white }
+.studio .actions button:disabled { cursor: not-allowed }
+.steps { padding: 0; list-style: none; counter-reset: step; margin: 20px 0 }
+.steps li { position: relative; padding: 12px 0 12px 40px; counter-increment: step; color: var(--muted); line-height: 1.6 }
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  background: #edf3ff;
+  text-align: center;
+  border-radius: 50%;
+  width: 28px;
+  line-height: 28px;
+}
+.steps strong { display: block; color: #151f33; font-size: 15px; margin-bottom: 3px }
+.resources { display: flex; flex-wrap: wrap; gap: 10px 17px; border-top: 1px solid var(--border); padding-top: 18px }
+.resources a { display: flex; align-items: center; gap: 3px; color: var(--blue); font-weight: 640; font-size: 13px }
+.resources a:hover { text-decoration: underline }
+
+@media (max-width: 940px) {
+  .studio { grid-template-columns: minmax(0, 1fr); gap: 14px }
+}
+@media (max-width: 560px) {
+  .fields { grid-template-columns: minmax(0, 1fr); gap: 12px }
+  .fields :is(input, select, textarea), .preview textarea { font-size: 16px }
+  .shortcuts button { min-height: 36px }
+  .actions button { flex: 1 1 auto; padding-inline: 9px }
+}

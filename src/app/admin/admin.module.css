@@ -78,8 +78,30 @@
 .accountHint p { margin: 10px 0 0; font-size: 13px }
 
 .context { padding-top: 32px; gap: 12px }
+.views {
+  margin-left: auto;
+  display: flex;
+  flex: none;
+  padding: 4px;
+  background: #e8edf6;
+  border-radius: 12px;
+}
+.views a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 680;
+}
+.views a:hover { color: var(--blue) }
+.views a[aria-current] { color: var(--blue); background: white; box-shadow: 0 1px 4px #16275215 }
 .picker {
   position: relative;
+  min-width: 0;
   cursor: pointer;
   max-width: calc(100% - 84px);
   padding: 7px 13px 7px 7px;
@@ -176,7 +198,9 @@
   .shell h1 { font-size: 22px }
   .shell h2, .picker .appName { font-size: 16px }
   .toolbar { margin: 18px 0 12px }
-  .context { padding-top: 20px }
+  .context { padding-top: 20px; flex-wrap: wrap }
+  .views { width: 100% }
+  .views a { flex: 1; padding-inline: 8px }
   .sync time, .panelHeading > span { font-size: 12px }
   .metrics dt, .totals dt { gap: 4px; font-size: 12px }
   .metrics dt svg { display: none }

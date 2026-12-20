@@ -5,6 +5,7 @@ import Script from "next/script";
 import { ChevronDown, LayoutGrid, LoaderCircle, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/navigation";
 import { appName, useAdminData, type Access, type App, type Overview } from "./admin-api";
+import { AdminContext, AdminNavigation } from "./admin-context";
 import Reports, { timestamp } from "./reports";
 import s from "./admin.module.css";
 
@@ -124,7 +125,7 @@ function AppReport({ app, token, end }: SessionProps & { app: App }) {
   );
 }
 
-function Dashboard({ token, end }: SessionProps) {
+function Dashboard({ token, end, children }: SessionProps & { children: React.ReactNode }) {
   const { result, reload } = useAdminData<Access>("/apps", token, end);
   const [selection, setSelection] = useState("");
   const apps = result.state === "ready" ? result.data.apps : [];
@@ -152,8 +153,11 @@ function Dashboard({ token, end }: SessionProps) {
               <span className={s.badge} data-state={app.enabled ? "active" : "revoked"}>
                 {app.enabled ? "활성" : "비활성"}
               </span>
+              <AdminNavigation />
             </div>
-            <AppReport key={app.id} app={app} token={token} end={end} />
+            <AdminContext.Provider value={{ app, report: <AppReport key={app.id} app={app} token={token} end={end} /> }}>
+              {children}
+            </AdminContext.Provider>
           </>}
       </main>
     </>
@@ -184,7 +188,7 @@ function accountHint(token: string) {
   return { email, sub };
 }
 
-export default function AdminConsole() {
+export default function AdminConsole({ children }: { children: React.ReactNode }) {
   const { result, reload } = useAdminData<{ googleClientId: string | null }>("/config");
   const [token, setToken] = useState("");
   const [reason, setReason] = useState<{ status: number; account: ReturnType<typeof accountHint> }>();
@@ -207,7 +211,7 @@ export default function AdminConsole() {
 
   return (
     <div className={s.shell}>
-      {token && <Dashboard token={token} end={end} />}
+      {token && <Dashboard token={token} end={end}>{children}</Dashboard>}
       <div hidden={Boolean(token)}>
           <Header />
           <main className={s.gate}>
